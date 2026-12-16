@@ -1,0 +1,43 @@
+@font-face {
+    font-family: "Departure Mono";
+    src: url("../fonts/DepartureMono-Regular.woff2") format("woff2");
+    font-display: swap;
+}
+
+body {
+    margin: 0;
+    font-family: "Departure Mono", monospace;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.page{
+    box-sizing: border-box;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+    display: grid;
+    row-gap: 16px;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: auto;
+    grid-template-areas:
+        "header"
+        "main";
+}
+.nav{
+    display: flex;
+    gap: 20px;
+    justify-content: flex-start;
+}
+.links-to-contact-me{
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+.text-abt-me p {
+    margin: 0 0 16px;
+}
+
+a {
+    text-underline-offset: 2px;
+}
