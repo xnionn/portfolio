@@ -41,7 +41,7 @@ const server = http.createServer((req, res) => {
                 res.end(data);
             }
         })
-    } else if (req.url === '/public/styles.css'){
+    } else if (req.url === '/public/css/styles.css'){
         fs.readFile('public/css/styles.css', (err, data) => {
             if (err){
                 res.statusCode = 500;
@@ -68,9 +68,17 @@ const server = http.createServer((req, res) => {
             }
         })
     }else {
-        res.statusCode = 404;
-        res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.end(`<h1>404 – Page not found</h1>`);
+        fs.readFile('views/404.html', (err, data) => {
+            if (err){
+                res.statusCode = 500;
+                res.setHeader('Content-Type', 'text/plain');
+                res.end('Internal Server Error');
+            } else {
+                res.statusCode = 404;
+                res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                res.end(data);
+            }
+        })
     }
 });
 
