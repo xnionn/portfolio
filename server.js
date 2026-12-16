@@ -41,7 +41,7 @@ const server = http.createServer((req, res) => {
                 res.end(data);
             }
         })
-    } else if (req.url === 'public/styles.css'){
+    } else if (req.url === '/public/styles.css'){
         fs.readFile('public/css/styles.css', (err, data) => {
             if (err){
                 res.statusCode = 500;
