@@ -1,4 +1,4 @@
-import chalk from 'chalk';
+
 const http = require('http'); 
 const fs = require('fs');
 
@@ -6,29 +6,58 @@ const fs = require('fs');
 const server = http.createServer((req, res) => {
     console.log(req.method, req.url);
     if (req.url === '/'){
-        res.statusCode = 200;
-        res.setHeader('Content-type', 'text/html');
-        res.end('<h1>Home</h1><p>Welcome to the home page!</p>');
-    }else if (req.url === '/about'){
-        res.statusCode = 200;
-        res.setHeader('Content-type', 'text/html');
-        res.end('<h1>About</h1><p>This is the about page.</p>');
-    }else if (req.url === '/contact'){
-        res.statusCode = 200;
-        res.setHeader('Content-type', 'text/html');
-        res.end('<h1>Contact</h1><p>Contact us at contact@example.com</p>');
-    }else {
-        res.statusCode = 404;
-        res.setHeader('Content-type', 'text/plain');
-        res.end('404 - Page not found');
+        fs.readFile('views/index.html', (err, data) => {
+            if (err){
+                res.statusCode = 500;
+                res.setHeader('Content-Type', 'text/plain');
+                res.end('Internal Server Error');
+            } else {
+                res.statusCode = 200; 
+                res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                res.end(data);
+            }
+        });
+    } else if (req.url === '/about'){
+        fs.readFile('views/about.html', (err, data) => {
+            if (err){
+                res.statusCode = 500; 
+                res.setHeader('Content-Type', 'text/plain');
+                res.end('Internal Server Error');
+            }else{
+                res.statusCode = 200;
+                res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                res.end(data);
+            }
+        })
+    } else if (req.url === '/contact'){
+        fs.readFile('views/contact.html', (err, data) => {
+            if (err){
+                res.statusCode = 500; 
+                res.setHeader('Content-Type', 'text/plain');
+                res.end('Internal Server Error');
+            }else{
+                res.statusCode = 200;
+                res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                res.end(data);
+            }
+        })
+    } else {
+        fs.readFile('views/404.html', (err, data) => {
+            if (err){
+                res.statusCode = 500;
+                res.setHeader('Content-Type', 'text/plain');
+                res.end('Internal Server Error');
+                
+            }else{
+                res.statusCode = 404;
+                res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                res.end(data);
+            }
+        })
     }
-    
 });
 
 const PORT = 3000;
 server.listen(PORT, () => {
-    console.log(chalk.green(`server is running on http://localhost:${PORT}`)));
-})
-
-
-
+    console.log(`server is running on http://localhost:${PORT}`);
+});
