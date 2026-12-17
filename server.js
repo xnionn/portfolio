@@ -1,88 +1,39 @@
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
 
-const http = require('http'); 
-const fs = require('fs');
-
+// Resolve files relative to this script, regardless of the working directory.
+const html = 'text/html; charset=utf-8';
+const routes = new Map([
+    ['/', [path.join(__dirname, 'views/index.html'), html]],
+    ['/about', [path.join(__dirname, 'views/about.html'), html]],
+    ['/contact', [path.join(__dirname, 'views/contact.html'), html]],
+    ['/public/css/styles.css', [path.join(__dirname, 'public/css/styles.css'), 'text/css']],
+    ['/public/fonts/DepartureMono-Regular.woff2', [
+        path.join(__dirname, 'public/fonts/DepartureMono-Regular.woff2'), 'font/woff2'
+    ]]
+]);
+const notFound = [path.join(__dirname, 'views/404.html'), html];
 
 const server = http.createServer((req, res) => {
-    console.log(req.method, req.url);
-    if (req.url === '/'){
-        fs.readFile('views/index.html', (err, data) => {
-            if (err){
-                res.statusCode = 500;
-                res.setHeader('Content-Type', 'text/plain');
-                res.end('Internal Server Error');
-            } else {
-                res.statusCode = 200; 
-                res.setHeader('Content-Type', 'text/html; charset=utf-8');
-                res.end(data);
-            }
-        });
-    } else if (req.url === '/about'){
-        fs.readFile('views/about.html', (err, data) => {
-            if (err){
-                res.statusCode = 500; 
-                res.setHeader('Content-Type', 'text/plain');
-                res.end('Internal Server Error');
-            }else{
-                res.statusCode = 200;
-                res.setHeader('Content-Type', 'text/html; charset=utf-8');
-                res.end(data);
-            }
-        })
-    } else if (req.url === '/contact'){
-        fs.readFile('views/contact.html', (err, data) => {
-            if (err){
-                res.statusCode = 500; 
-                res.setHeader('Content-Type', 'text/plain');
-                res.end('Internal Server Error');
-            }else{
-                res.statusCode = 200;
-                res.setHeader('Content-Type', 'text/html; charset=utf-8');
-                res.end(data);
-            }
-        })
-    } else if (req.url === '/public/css/styles.css'){
-        fs.readFile('public/css/styles.css', (err, data) => {
-            if (err){
-                res.statusCode = 500;
-                res.setHeader('Content-Type', 'text/plain');
-                res.end('Internal Server Error');
-            }
-            else{
-                res.statusCode = 200;
-                res.setHeader('Content-Type', 'text/css');
-                res.end(data);
-            }
-        })
-    } else if (req.url === '/fonts/DepartureMono-Regular.woff2'){
-        fs.readFile('public/fonts/DepartureMono-Regular.woff2', (err, data) => {
-            if (err){
-                res.statusCode = 500;
-                res.setHeader('Content-Type', 'text/plain');
-                res.end('Internal Server Error');
-            }
-            else{
-                res.statusCode = 200;
-                res.setHeader('Content-Type', 'font/woff2');
-                res.end(data);
-            }
-        })
-    }else {
-        fs.readFile('views/404.html', (err, data) => {
-            if (err){
-                res.statusCode = 500;
-                res.setHeader('Content-Type', 'text/plain');
-                res.end('Internal Server Error');
-            } else {
-                res.statusCode = 404;
-                res.setHeader('Content-Type', 'text/html; charset=utf-8');
-                res.end(data);
-            }
-        })
-    }
+    const pathname = req.url.split('?')[0];
+    const route = routes.get(pathname);
+    const [file, contentType] = route ?? notFound;
+
+    fs.readFile(file, (err, data) => {
+        if (err) {
+            console.error('Failed to read', file, err);
+            res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+            res.end('Internal Server Error');
+            return;
+        }
+
+        res.writeHead(route ? 200 : 404, { 'Content-Type': contentType });
+        res.end(data);
+    });
 });
 
-const PORT = 3000;
-server.listen(PORT, () => {
-    console.log(`server is running on http://localhost:${PORT}`);
+const port = process.env.PORT ?? 3000;
+server.listen(port, () => {
+    console.log(`Server listening on port ${server.address().port}`);
 });
